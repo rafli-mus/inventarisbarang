@@ -1,0 +1,17 @@
+# Backup & dump lama (berisi data sekolah)
+backup_sql_lama/
+database/backup_*.sql
+
+# File unggahan pengguna & cache
+uploads/files/*
+uploads/photos/*
+uploads/cached/*
+!uploads/**/.gitkeep
+
+# Log
+logs/*
+!logs/.gitkeep
+
+# Sistem
+.DS_Store
+Thumbs.db

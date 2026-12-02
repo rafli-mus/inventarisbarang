@@ -1,0 +1,33 @@
+RewriteEngine on
+Options -Indexes
+
+# Tipe file untuk aplikasi (PWA) & gambar
+<IfModule mod_mime.c>
+	AddType application/manifest+json .webmanifest
+	AddType image/webp .webp
+	AddType image/jpeg .jfif
+</IfModule>
+
+# Jangan buka file sensitif lewat browser (backup database, log, composer, catatan)
+<FilesMatch "\.(sql|log|md|txt|lock|ini|bak)$|^composer\.json$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
+RewriteRule ^(backup_sql_lama|logs|database)(/|$) - [F,L,NC]
+
+# Service worker harus selalu versi terbaru
+<Files "sw.js">
+	<IfModule mod_headers.c>
+		Header set Cache-Control "no-cache"
+		Header set Service-Worker-Allowed "/"
+	</IfModule>
+</Files>
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?request_uri=$1 [NC,L,QSA,B]

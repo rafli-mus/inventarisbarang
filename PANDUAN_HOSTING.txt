@@ -1,0 +1,83 @@
+PANDUAN MEMINDAHKAN APLIKASI KE HOSTING / DOMAIN
+Inventaris Aset SMAN Ambulu
+=================================================
+
+0. PINDAH KE LAPTOP LAIN (XAMPP)
+   Di laptop LAMA:
+   1. Buka XAMPP Control Panel, pastikan MySQL "Start".
+   2. Klik dua kali BACKUP_DATA.bat  -> data tersimpan ke database\inventaris_baru.sql
+   3. Salin SELURUH folder C:\xampp\htdocs\inventarisbarang ke flashdisk.
+      (Foto barang ada di folder uploads\files, jadi ikut tersalin.)
+   Di laptop BARU:
+   1. Pasang XAMPP di C:\xampp, lalu Start Apache dan MySQL.
+   2. Tempel folder inventarisbarang ke C:\xampp\htdocs\
+   3. Klik dua kali PULIHKAN_DATA.bat, ketik YA, Enter.
+   4. Buka http://localhost/inventarisbarang  (login sama seperti laptop lama).
+
+A. YANG DISIAPKAN
+   - Hosting yang mendukung PHP 8.0 atau lebih baru + MySQL/MariaDB (umumnya cPanel).
+   - Domain atau subdomain, contoh: inventaris.sman-ambulu.sch.id
+   - SSL / HTTPS AKTIF (di cPanel biasanya gratis lewat "SSL/TLS Status" atau AutoSSL).
+     HTTPS wajib supaya aplikasi bisa di-install di HP/laptop.
+
+B. UPLOAD FILE
+   1. Kompres (zip) seluruh isi folder C:\xampp\htdocs\inventarisbarang
+      KECUALI folder backup_sql_lama (simpan saja di komputer).
+   2. Di cPanel > File Manager, buka folder public_html (atau folder subdomain),
+      upload file zip lalu Extract.
+   3. Pastikan file .htaccess ikut terupload (aktifkan "Show Hidden Files").
+   4. Pastikan folder uploads/files bisa ditulis (permission 755).
+
+C. DATABASE
+   1. cPanel > MySQL Databases: buat database baru, buat user, lalu hubungkan
+      user ke database dengan hak ALL PRIVILEGES.
+   2. cPanel > phpMyAdmin: pilih database tadi > Import > pilih file
+      database/inventaris_baru.sql > Go.
+   3. Buka config.php, ubah bagian ini sesuai data dari langkah 1:
+         define("DB_HOST", "localhost");
+         define("DB_USERNAME", "nama_user_database");
+         define("DB_PASSWORD", "password_database");
+         define("DB_NAME", "nama_database");
+
+D. PENGATURAN config.php UNTUK HOSTING
+   - define("DEVELOPMENT_MODE" , false);   <- WAJIB false di hosting
+   - Alamat situs otomatis mengikuti domain, tidak perlu diubah.
+   - Gambar barang otomatis mengikuti domain baru (path disimpan relatif).
+
+E. EMAIL UNTUK "LUPA PASSWORD"
+   1. cPanel > Email Accounts: buat email, contoh: noreply@domainanda
+   2. Lihat "Connect Devices" untuk host & port SMTP, lalu isi di config.php:
+         define("USE_SMTP", true);
+         define("SMTP_USERNAME", "noreply@domainanda");
+         define("SMTP_PASSWORD", "password_email");
+         define("SMTP_HOST", "mail.domainanda");
+         define("SMTP_PORT", "465");
+         define("DEFAULT_EMAIL", "noreply@domainanda");
+         define("DEFAULT_EMAIL_ACCOUNT_NAME", "Inventaris SMAN Ambulu");
+   3. Pastikan email setiap pengguna di menu User sudah benar.
+
+F. MENJADIKAN APLIKASI (INSTALL DI HP / LAPTOP)
+   Aplikasi ini sudah berbentuk PWA (Progressive Web App).
+   - Android (Chrome): buka alamat aplikasi > menu titik tiga > "Instal aplikasi"
+     atau "Tambahkan ke layar utama". Bisa juga klik tombol "Install Aplikasi"
+     yang muncul di pojok kanan bawah.
+   - iPhone (Safari): tombol Bagikan > "Tambahkan ke Layar Utama".
+   - Laptop (Chrome/Edge): ikon install di ujung kanan kolom alamat.
+   Setelah di-install, aplikasi terbuka seperti aplikasi biasa (tanpa kolom alamat)
+   dengan ikon logo sekolah. Data tetap tersimpan di server, jadi butuh internet.
+
+G. SETELAH ONLINE - CEK
+   [ ] Login berhasil
+   [ ] Daftar barang & gambar tampil
+   [ ] Tambah barang + upload foto berhasil
+   [ ] Export PDF / Excel berhasil
+   [ ] Lupa password mengirim email
+   [ ] Ganti password akun admin & user (Akun Saya)
+   [ ] Backup rutin: phpMyAdmin > Export, dan download folder uploads/files
+
+CATATAN
+   - File .sql, .txt, folder backup_sql_lama, logs, dan database tidak bisa dibuka
+     lewat browser (sudah dikunci di .htaccess), tetapi tetap jangan diupload bila
+     tidak perlu.
+   - Hak cipta di footer & laporan: ubah COPYRIGHT_TEXT di config.php.
+   - Kode lokasi: ubah SCHOOL_KODE_LOKASI di config.php.
